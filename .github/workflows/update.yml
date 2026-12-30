@@ -1,56 +1,60 @@
-name: Update profile
+name: Update contribution heatmap
+
 on:
   schedule:
-    - cron: '17 0 * * *'
+    - cron: '17 0 * * *' # 06:17 Asia/Dhaka
   workflow_dispatch:
-    inputs:
-      publish:
-        type: boolean
-        default: false
-        description: Publish validated changes
-permissions: {}
+
+permissions:
+  contents: write
+
 concurrency:
   group: profile-refresh
   cancel-in-progress: false
+
 jobs:
-  preview:
-    if: github.event_name == 'workflow_dispatch' && !inputs.publish
+  refresh-graph:
+    if: github.repository == 'rejaul123/rejaul123' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
+    env:
+      GH_PROFILE_USER: rejaul123
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - run: python3 test_build.py
-      - run: python3 build.py refresh
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - run: git diff --check
-  refresh:
-    if: >-
-      (github.event_name == 'schedule' || inputs.publish) &&
-      vars.PROFILE_REFRESH_ENABLED == 'true' &&
-      github.repository == vars.PROFILE_REPO &&
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - run: python3 test_build.py
-      - run: python3 build.py stage
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Publish changed files
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install scraper deps
+        run: pip install -r scripts/requirements.txt
+
+      - name: Fetch contributions
+        run: python scripts/fetch_contributions.py
+
+      - name: Render heatmap SVG
+        run: python scripts/generate_streak_svg.py "$GH_PROFILE_USER" contrib-heatmap.svg
+
+      - name: Commit and push heatmap changes
         run: |
+          set -euo pipefail
+          unexpected=$(git status --porcelain --untracked-files=all | cut -c4- | grep -Ev '^(contrib-heatmap\.svg|data/contributions\.json)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "Unexpected changed files:"
+            echo "$unexpected"
+            exit 1
+          fi
+          git diff --check
+          git add -- contrib-heatmap.svg data/contributions.json
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "stats: refresh generated profile data"
-          git push origin "HEAD:$GITHUB_REF"
+          git commit -m "chore: refresh contribution graph [skip ci]"
+          git push origin HEAD:refs/heads/main

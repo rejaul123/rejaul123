@@ -3,3 +3,10 @@
 .env.*
 __pycache__/
 *.pyc
+source-photo.*
+source-prepped.*
+headshot.*
+*.jpg
+*.jpeg
+*.png
+*.webp
