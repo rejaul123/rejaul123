@@ -1,7 +1,6 @@
 <p align="center">
   <img src="assets/generated/static/portrait-animated.svg"
-       width="320" alt="Portrait of Rezaul Karim Rafi">
-  <img src="assets/generated/static/identity.svg" width="440"
+       width="320" alt="Portrait of Rezaul Karim Rafi"><img src="assets/generated/static/identity.svg" width="440"
        alt="Rezaul Karim Rafi, rejaul123. Programmer from Bangladesh. C, Python, Android, AI.">
 </p>
 
@@ -57,6 +56,9 @@ My first-semester CSE lab work: C programs organized by lab, from a first "Hello
 Recently pushed public repositories, ordered by last push.
 
 <!-- RECENT_DEVELOPMENT:START -->
+- [RAFVIA](https://github.com/rejaul123/RAFVIA) · 2026-12-15
+- [microsoft-word](https://github.com/rejaul123/microsoft-word) · 2024-11-30
+- [CSE-Lab-Courses](https://github.com/rejaul123/CSE-Lab-Courses) · C · 2024-11-23
 <!-- RECENT_DEVELOPMENT:END -->
 
 ## How This Profile Works
